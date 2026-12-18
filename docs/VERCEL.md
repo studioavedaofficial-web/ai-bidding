@@ -1,6 +1,12 @@
 # BidAtlas on Vercel
 
-Use the Django preset at the repository root. Vercel detects `manage.py`, uses `portal.wsgi:application`, resolves Python 3.12 dependencies from `pyproject.toml` and `uv.lock`, and runs static collection. Leave the build command and output directory on automatic settings. The application does not require Supabase.
+The root `vercel.json` selects the Django preset and enables Git deployments on `main`. Vercel detects `manage.py`, uses `portal.wsgi:application`, resolves Python 3.12 dependencies from `pyproject.toml` and `uv.lock`, and runs static collection. Leave the build command and output directory on automatic settings. The application does not require Supabase.
+
+## Deploy an existing GitHub project
+
+In the Vercel project settings, confirm the connected repository is `studioavedaofficial-web/ai-bidding`, the production branch is `main`, and the root directory is the repository root. These values belong to the Vercel account. The repository file cannot connect a project, grant GitHub permissions, or promote a branch.
+
+For the initial deployment, open Deployments and choose Create Deployment from the menu. Select `main` or paste the latest commit SHA. Check the source, commit and production domain on the resulting deployment. If no deployment appears after a push, check the Git integration's repository access and the team's activity log before debugging the build. If a deployment appears with an error, inspect its build log.
 
 ## Public index
 

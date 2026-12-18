@@ -107,6 +107,7 @@
 - templates/registration/password_reset_form.html
 - templates/report.html
 - uv.lock
+- vercel.json
 - verify_documents.py
 - verify_payments.py
 - verify_portals.py

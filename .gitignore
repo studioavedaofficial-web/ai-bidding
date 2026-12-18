@@ -10,3 +10,8 @@ scratch/
 shared/
 library-files/
 feeds/
+
+node_modules/
+*.zip
+.vercel
+portal/public_snapshot.json

@@ -1,17 +1,13 @@
 # Release file inventory
 
-- README.md
-- Dockerfile
-- compose.yaml
-- .gitignore
 - .dockerignore
-- requirements.txt
-- pyproject.toml
-- manage.py
+- .gitignore
+- .python-version
+- .vercelignore
+- Dockerfile
+- README.md
 - browser_test.py
-- verify_documents.py
-- verify_payments.py
-- verify_portals.py
+- compose.yaml
 - desk/__init__.py
 - desk/accounts.py
 - desk/admin.py
@@ -25,6 +21,7 @@
 - desk/management/commands/__init__.py
 - desk/management/commands/extract.py
 - desk/management/commands/notify.py
+- desk/management/commands/public_snapshot.py
 - desk/management/commands/reconcile_payments.py
 - desk/management/commands/scan.py
 - desk/management/commands/sync_portals.py
@@ -45,6 +42,7 @@
 - desk/portals.py
 - desk/reports.py
 - desk/scanning.py
+- desk/test_hosting.py
 - desk/test_payments.py
 - desk/test_portals.py
 - desk/tests.py
@@ -64,21 +62,29 @@
 - docs/SINDH_NOTICES.md
 - docs/TESTING_STRATEGY.md
 - docs/USER_GUIDE.md
+- docs/VERCEL.md
 - docs/WALLET_PAYMENTS.md
 - docs/checkout-1360.png
 - docs/checkout-390.png
 - docs/dashboard.png
 - docs/live-dashboard.png
+- manage.py
 - portal/__init__.py
 - portal/asgi.py
+- portal/public.py
 - portal/settings.py
 - portal/urls.py
 - portal/wsgi.py
+- pyproject.toml
+- requirements-dev.txt
+- requirements.txt
 - static/app.js
 - static/icons.js
 - static/inter-license.txt
 - static/inter.woff2
 - static/lucide-license.txt
+- static/public.css
+- static/public.js
 - static/style.css
 - templates/admin/index.html
 - templates/admin/receipt.html
@@ -92,6 +98,7 @@
 - templates/operations.html
 - templates/page.html
 - templates/portals.html
+- templates/public.html
 - templates/registration/password_change_done.html
 - templates/registration/password_change_form.html
 - templates/registration/password_reset_complete.html
@@ -99,3 +106,7 @@
 - templates/registration/password_reset_done.html
 - templates/registration/password_reset_form.html
 - templates/report.html
+- uv.lock
+- verify_documents.py
+- verify_payments.py
+- verify_portals.py

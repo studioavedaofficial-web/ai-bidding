@@ -38,7 +38,7 @@ The owner's latest instruction authorized continuing across phases and recording
 9. Registration, login, MFA replay, password recovery, CSRF, role, tenant, scanner outage and evidence rejection tests passed. pip-audit reported no known issues for the pinned Python list. Django check --deploy reported two HSTS warnings for subdomains and preload. Confirm domain-wide HTTPS before enabling them.
 10. Ruff checks passed on application and browser/document test scripts.
 11. mypy passed on desk and portal with untyped function bodies checked. Dynamic forms still use partial typing.
-12. Static collection, Docker image build and Compose configuration validation passed. Local container smoke checks used production settings with secure login and stylesheet HTTP 200 and HTTP redirect 301. No live deployment.
+12. Static collection, Docker image build and Compose configuration validation passed. Local container smoke checks used production settings with secure login and stylesheet HTTP 200 and HTTP redirect 301. A temporary public Vercel deployment passed HTTPS, source fallback, search, filter and mobile layout checks on 18 December 2026. Authenticated production and continuous monitoring require [additional setup](VERCEL.md).
 13. Discovered chart grouping error, upload hash field exposure, feed validation and duplicate revision errors, type errors and missing build trust chain.
 14. Corrected grouping, derived file hash internally, validated shared records, compared only normalized feed fields, fixed type issues and supplied the public CA bundle to BuildKit. Regression tests passed.
 15. The table and [security guide](SECURITY_GUIDE.md) document remaining risks. Use synthetic records only.

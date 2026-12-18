@@ -1,7 +1,7 @@
 # BidAtlas
 Government tender workspace for Pakistani vendors · Development release, 18 December 2026
 
-[Current scope](docs/IMPLEMENTATION_STATUS.md) · [Live dashboard](docs/live-dashboard.png) · [Public portals and archive](docs/PUBLIC_PORTALS.md) · [Vendor guide](docs/USER_GUIDE.md) · [Administration](docs/ADMIN_GUIDE.md) · [Deployment](docs/DEPLOYMENT_GUIDE.md)
+[Current scope](docs/IMPLEMENTATION_STATUS.md) · [Live dashboard](docs/live-dashboard.png) · [Public portals and archive](docs/PUBLIC_PORTALS.md) · [Vendor guide](docs/USER_GUIDE.md) · [Administration](docs/ADMIN_GUIDE.md) · [Deployment](docs/DEPLOYMENT_GUIDE.md) · [Vercel setup](docs/VERCEL.md)
 
 [Sindh Police and Sindh Bank notices](docs/SINDH_NOTICES.md) · 18 December 2026 snapshot
 
@@ -14,7 +14,7 @@ Use Python 3.12 and a dedicated working directory. These commands start an isola
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 export LOCAL=1 DEMO=1
 python manage.py migrate
 python manage.py runserver 127.0.0.1:3000

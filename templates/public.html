@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BidAtlas · Public tenders in Pakistan</title>
+<link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/public.css">
+<script src="/static/icons.js" defer></script><script src="/static/public.js" defer></script></head>
+<body><div class="top"><div class="wrap row"><a class="brand" href="/"><em></em>BidAtlas</a><span class="mode"><i data-lucide="globe"></i> Public access</span></div></div>
+<main class="wrap">
+<div class="intro"><span>PAKISTAN &nbsp; / &nbsp; PROCUREMENT</span><h1>Open tenders</h1>
+<p>Search recent public listings and open the original notice to verify requirements and deadlines.</p></div>
+<div class="tools"><label class="query"><i data-lucide="search"></i><input type="search" placeholder="Search by title, buyer or city" aria-label="Search tenders" id="q"></label>
+<select aria-label="Source" id="source"><option value="">All sources</option>{% for code,source in sources.items %}<option value="{{code}}">{{source.0}}</option>{% endfor %}</select>
+<select id="sort" aria-label="Sort order"><option value="latest">Newest first</option><option value="soon">Closing soonest</option></select></div>
+<article id="board"><div class="row results"><h2 id="total" aria-live="polite">Checking sources…</h2><span>Pakistan time</span></div>
+<div id="list"></div>
+<div class="row pager"><button class="btn" id="prev" disabled>Previous</button><span id="pages"></span><button class="btn" id="next" disabled>Next</button></div></article>
+<h2>Official sources</h2><p>These results cover the first listing page from each source, including the first 100 Sindh Police entries. Checks are cached for 15 minutes. For full coverage, visit the portals below.</p>
+<div class="sources">{% for code,source in sources.items %}<a href="{{source.1}}" target="_blank" rel="noopener noreferrer" data-code="{{code}}" data-name="{{source.0}}">{{source.0}} <span class="external" aria-hidden="true"></span><sub>Check original portal</sub></a>{% endfor %}</div>
+<footer>BidAtlas is an independent tender index. Private workspaces and billing are unavailable in this public view.</footer>
+</main>{{initial|json_script:"initial"}}
+</body></html>

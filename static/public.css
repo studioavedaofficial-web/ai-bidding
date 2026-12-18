@@ -1,0 +1,31 @@
+.wrap{width:min(1100px,92%);margin:0 auto}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .brand{padding:20px 0}
+.mode,.query,.tools{display:flex;align-items:center;gap:10px}
+.mode,.intro span{color:var(--teal);font-size:12px;font-weight:620}
+.intro{padding:42px 0 14px}
+.intro span{letter-spacing:1.6px;font-size:11px}
+.intro h1{font-size:clamp(32px,5vw,44px);letter-spacing:-1.8px;margin-top:10px}
+.tools{margin:0 0 18px}
+.tools select,.query{height:46px}
+.query{flex:1;background:white;border:1px solid var(--line);padding:0 14px;border-radius:8px;color:var(--muted)}
+.query input{padding-left:0;border:none;flex:1;min-width:0}
+#board{padding:0;margin-bottom:32px}
+.results,.pager{padding:18px 24px;font-size:12px;color:var(--muted)}
+.results h2{color:var(--ink)}
+.pager{border-top:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+#list>a{display:grid;grid-template-columns:minmax(0,1fr) 155px 135px 19px;gap:18px;align-items:center;padding:20px 24px;border-top:1px solid var(--line);color:var(--ink);line-height:1.5}
+#list>a:hover{background:#f6fbfa;color:var(--teal)}
+#list>a>span{font-size:13px}
+#list>a>span:nth-child(2),#list>a>span:last-child{color:var(--teal)}
+#list>a>span:last-child{font-size:18px}
+#list p{padding:20px 24px}
+.sources{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sources a{padding:17px;background:white;border:1px solid var(--line);border-radius:9px;font-size:13px}
+footer{margin:26px 0;color:var(--muted);font-size:12px;line-height:1.6}
+@media(max-width:740px){.tools{display:grid;grid-template-columns:1fr 1fr}.query{grid-column:1/-1}.tools select{min-width:0;width:100%;padding:8px}.sources{grid-template-columns:repeat(2,1fr)}#list>a{grid-template-columns:1fr 1fr;gap:9px;padding:16px}#list>a>div{grid-column:1/-1}#list>a>span:last-child{display:none}#list>a>span:nth-child(3){text-align:right}.results,.pager{padding:14px}.intro{padding-top:28px}.results h2{font-size:15px}}
+.external{display:inline-block;vertical-align:middle;position:relative;width:11px;height:11px;margin:0 4px;color:var(--teal)}
+.external:before,.external:after{content:"";position:absolute;right:0;top:0}
+.external:before{width:8px;height:8px;border-top:1.5px solid;border-right:1.5px solid}
+.external:after{width:13px;border-top:1.5px solid;transform:rotate(-45deg);transform-origin:top right}

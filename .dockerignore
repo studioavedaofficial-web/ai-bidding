@@ -6,3 +6,5 @@
 !manage.py
 !requirements.txt
 **/__pycache__
+
+!requirements-dev.txt

@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import os
+import secrets
 from datetime import timedelta
 from pathlib import Path
 
@@ -123,12 +124,29 @@ STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 env = os.environ
-DEBUG = env.get("LOCAL") == "1"
+ON_VERCEL = env.get("VERCEL") == "1" or bool(env.get("VERCEL_URL"))
+DATABASE_URL = env.get("DATABASE_URL") or env.get("POSTGRES_URL")
+PUBLIC_ONLY = ON_VERCEL and not (DATABASE_URL and env.get("SECRET_KEY"))
+DEBUG = not ON_VERCEL and env.get("LOCAL") == "1"
 DEMO = DEBUG and env.get("DEMO") == "1"
 SECRET_KEY = env.get("SECRET_KEY") or (
-    "local-development-only" if DEBUG else env["SECRET_KEY"]
+    secrets.token_urlsafe(48)
+    if PUBLIC_ONLY
+    else "local-development-only"
+    if DEBUG
+    else env["SECRET_KEY"]
 )
 ALLOWED_HOSTS = env.get("HOSTS", "localhost,127.0.0.1,testserver").split(",")
+if ON_VERCEL:
+    ALLOWED_HOSTS += [
+        env[k]
+        for k in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL")
+        if env.get(k)
+    ]
+    if PUBLIC_ONLY:
+        ROOT_URLCONF = "portal.public"
+        # Guest mode has no user sessions, database access or writable endpoints.
+        ALLOWED_HOSTS.append(".vercel.app")
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "collected"
 MEDIA_ROOT = BASE_DIR / "private"
@@ -151,7 +169,7 @@ LOGOUT_REDIRECT_URL = "/login/"
 SESSION_COOKIE_AGE = 3600
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT = not DEBUG
 SECURE_HSTS_SECONDS = 0 if DEBUG else 31536000
-if env.get("TRUST_PROXY") == "1":
+if ON_VERCEL or env.get("TRUST_PROXY") == "1":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 EMAIL_BACKEND = (
     "django.core.mail.backends." + ("console" if DEBUG else "smtp") + ".EmailBackend"
@@ -162,7 +180,38 @@ EMAIL_HOST_PASSWORD = env.get("SMTP_PASSWORD", "")
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 DEFAULT_FROM_EMAIL = env.get("FROM_EMAIL", "desk@localhost")
-if not DEBUG or env.get("PGHOST"):
+if PUBLIC_ONLY:
+    DATABASES = {"default": {"ENGINE": "django.db.backends.dummy"}}
+elif DATABASE_URL:
+    from django.core.exceptions import ImproperlyConfigured
+    from psycopg.conninfo import conninfo_to_dict
+
+    params = conninfo_to_dict(DATABASE_URL)
+    if not params.get("host") or not params.get("dbname"):
+        raise ImproperlyConfigured("Set a PostgreSQL URL with host and database name")
+    if ON_VERCEL:
+        if params.get("sslmode", "require") not in (
+            "require",
+            "verify-ca",
+            "verify-full",
+        ):
+            raise ImproperlyConfigured("Use TLS for hosted PostgreSQL")
+        params.setdefault("sslmode", "require")
+    params.setdefault("connect_timeout", "8")
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": params.pop("dbname"),
+            "USER": params.pop("user", ""),
+            "PASSWORD": params.pop("password", ""),
+            "HOST": params.pop("host"),
+            "PORT": params.pop("port", "5432"),
+            "CONN_MAX_AGE": 0,
+            "DISABLE_SERVER_SIDE_CURSORS": True,
+            "OPTIONS": params,
+        }
+    }
+elif not DEBUG or env.get("PGHOST"):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",

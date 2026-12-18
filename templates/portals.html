@@ -1,0 +1,19 @@
+{% if portals %}
+<div id="update-status" role="status"></div>
+<div class="portals" aria-label="Government tender sources">
+{% for p in portals %}{% if p.portal != "SD" %}
+<a href="/tenders/?portal={{p.portal}}&amp;state=Open" class="{% if not p.enabled or p.error or p.stale %}delayed{% endif %}">
+<span>{{p.name}}</span>
+<sub>{% if not p.enabled %}Paused{% elif "Partial scan" in p.error %}Partial · {{p.error|cut:"Partial scan · "}}{% elif p.error %}Sync issue{% elif not p.success %}Awaiting sync{% elif p.stale %}Delayed{% else %}Checked{% endif %}{% if p.success %} · {{p.success|date:"d M H:i"}} PKT{% endif %}</sub>
+</a>{% endif %}{% endfor %}
+</div>
+<div class="coverage">
+<details><summary>15-minute checks · Source coverage</summary>
+<p>Federal and Punjab listings are scanned in batches. KP uses the public active list. Balochistan reads the paginated Active Tenders grid. Listings missing a publication date or deadline are skipped. If interactive navigation fails, the first public page is checked and a sync issue is shown.</p>
+<p>Sindh coverage includes Sindh Bank and the first 100 notices from Sindh Police. The central Sindh PPRA listing is available as an archive only. Times show the last successful check in Pakistan. This view refreshes every minute while visible.</p></details>
+{% for p in portals %}{% if p.portal == "SD" %}<a href="/tenders/?portal=SD&amp;state=Closed">Sindh PPRA archive{% if not p.enabled %} · Paused{% elif p.error or p.stale %} · Delayed{% endif %}</a>{% endif %}{% endfor %}
+</div>
+{% if portal == "SB" %}<p class="notice">Sindh Bank publishes tenders for branches across Pakistan. The province identifies the issuer. Check the original document for the work location and exact submission time.</p>{% endif %}
+{% if portal == "SP" %}<p class="notice">Sindh Police dates show when the listing was added. Check the original notice for the official issue date, closing time and amendments.</p>{% endif %}
+{% if portal == "SD" %}<p class="notice">Sindh archive only. The legacy SPPRA index uses HTTP and lists historical records. These entries are excluded from open opportunities. For current notices, select Sindh Police or Sindh Bank above.</p>{% endif %}
+{% endif %}

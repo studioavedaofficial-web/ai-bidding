@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<div class="heading"><h1>Tender analysis</h1><button class="btn print">Print / PDF</button></div>
+<article><h2>{{report.payload.reference}} · {{report.created}}</h2>
+<p>Rule-based review · Revision {{report.payload.revision}}{% if report.payload.revision != t.revision %} · Superseded{% endif %}</p>
+{% if report.payload.source %}<a href="{{report.payload.source}}">Original notice</a>{% else %}Vendor-entered notice · Verify independently{% endif %}
+{% for key,val in report.payload.sections.items %}<h3>{{forloop.counter}}. {{key}}</h3>{{val|default:"Not established · Review source"|linebreaksbr}}{% endfor %}
+{% if report.payload.evidence %}<h3>Extracted evidence · Verify against source</h3>{% for ref in report.payload.evidence %}<p>{{ref}}</p>{% endfor %}{% endif %}</article>
+{% endblock %}

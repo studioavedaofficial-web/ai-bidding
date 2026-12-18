@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: bidatlas
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Set database password}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "bidatlas"]
+      interval: 5s
+      retries: 12
+  web:
+    image: bidatlas:local
+    build: .
+    environment: &app
+      PGHOST: db
+      PGPASSWORD: ${PGPASSWORD}
+      SECRET_KEY: ${SECRET_KEY:?Set application secret}
+      HOSTS: ${HOSTS:-localhost,127.0.0.1}
+      LOCAL: ${LOCAL:-0}
+      DEMO: ${DEMO:-0}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      GATEWAYS_JSON: ${GATEWAYS_JSON:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      FROM_EMAIL: ${FROM_EMAIL:-desk@localhost}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:3000:8000"]
+  worker:
+    restart: unless-stopped
+    build:
+      context: .
+      target: browser
+    image: bidatlas:browser
+    shm_size: 512mb
+    command: ["python", "manage.py", "worker", "/feeds"]
+    environment: *app
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./feeds:/feeds:ro
+volumes:
+  data:

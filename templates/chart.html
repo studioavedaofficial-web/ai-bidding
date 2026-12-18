@@ -1,0 +1,7 @@
+<article class="chart"><div class="row"><h2>Tender activity</h2><form><select aria-label="Chart period" name="range"><option value="30">Last 30 days</option><option value="7" {% if days == 7 %}selected{% endif %}>Last 7 days</option></select></form></div>
+<p><span class="dot"></span> Published tenders</p>
+<svg viewBox="0 0 602 201" role="img" aria-label="Daily tender publication counts">
+<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#08ab89" stop-opacity=".24"/><stop offset="1" stop-color="#08ab89" stop-opacity=".01"/></linearGradient></defs>
+{% for y,n in grid %}<path d="M36 {{y}} H584" stroke="#e1e7eb" stroke-dasharray="4 4"/><text x="2" y="{{y|add:4}}">{{n}}</text>{% endfor %}
+<path d="{{line}} L584 165 H36Z" fill="url(#shade)"/><path d="{{line}}" fill="none" stroke="#009c7b" stroke-width="3"/>
+{% for x,date,y,val,label in ticks %}{% if label %}<text x="{{x}}" y="194" text-anchor="middle">{{date}}</text>{% endif %}<circle cx="{{x}}" cy="{{y}}" r="4" fill="#009c7b" stroke="white" stroke-width="2" opacity="{% if forloop.last %}1{% else %}0{% endif %}"><title>{{date}} · {{val}} published</title></circle>{% endfor %}</svg></article>

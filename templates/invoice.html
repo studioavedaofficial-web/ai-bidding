@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% load humanize %}{% block content %}
+<div class="heading"><h1>Invoice {{c.invoice}}</h1><button class="btn print">Print / PDF</button></div>
+<article><h2>{{v.name}}</h2><p>{{v.address}} · {{v.contact}}</p><p>NTN {{v.ntn}} · GST {{v.gst}}</p><h3>{{c.title}} · Order {{c.order}}</h3><p>Due {{c.invoice_due|default:"Unspecified"}}</p><p>Invoice amount PKR {{c.value|intcomma}}</p><p>Received PKR {{c.paid|intcomma}}</p><h3>Balance PKR {{c.due|intcomma}}</h3></article>
+{% endblock %}

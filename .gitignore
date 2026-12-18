@@ -1,0 +1,12 @@
+.venv/
+.env*
+*.sqlite3
+__pycache__/
+private/
+collected/
+.*_cache/
+attachments/
+scratch/
+shared/
+library-files/
+feeds/

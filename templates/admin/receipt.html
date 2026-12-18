@@ -1,0 +1,23 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h2>{{p.vendor}} · Invoice {{p.charge.number}} · PKR {{p.amount}}</h2>
+<p>{{p.channel}} · {{p.method}} · {{p.order_id}}</p>
+<p>Receiver {{p.receiver}} · Submitted by {{p.submitted_by}} on {{p.created}}</p>
+{% if p.status == "Pending" or p.status == "Processing" %}
+<form method="post">{% csrf_token %}
+{% if p.method == "Manual" %}
+<p>Claimed ID <strong>{{p.transaction_id}}</strong> · Sender ending {{p.sender_last4}} · Transfer date {{p.sent_on}}</p>
+<p>Open the receiving wallet’s transaction history. Match the incoming credit, sender, date and exact amount. Never approve from a screenshot alone.</p>
+<p><label>Received amount (PKR) <input name="amount" type="number" step="0.01" min="0.01" required></label></p>
+<p><label>Transaction ID from receiving wallet <input name="reference" maxlength="64" required autocomplete="off"></label></p>
+{% else %}
+<p>Only close an unresolved request after the merchant confirms it permanently failed. Successful payments require a verified provider status.</p>
+{% endif %}
+<p><label>Message to customer (required for rejection) <input name="note" maxlength="180" size="56"></label></p>
+<p><label><input name="checked" type="checkbox" required> I checked the receiving account and verified the outcome.</label></p>
+<div class="submit-row">
+{% if p.method == "Manual" %}<button class="button default" name="decision" value="approve">Confirm credit and mark paid</button>{% endif %}
+<button class="button" name="decision" value="reject" formnovalidate>Reject unpaid request</button>
+</div></form>
+{% else %}<p>{{p.status}} · {{p.decided}}</p>{% endif %}
+{% endblock %}

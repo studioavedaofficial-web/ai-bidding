@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<article><h1>{{title}}</h1><form method="post" class="fields">{% csrf_token %}{{form.as_p}}<button class="primary">Continue</button></form>
+<p><a href="/login/">Sign in</a> · <a href="/register/">Register</a> · <a href="/accounts/password_reset/">Reset password</a></p></article>
+{% endblock %}

@@ -1,0 +1,8 @@
+*
+!portal
+!desk
+!static
+!templates
+!manage.py
+!requirements.txt
+**/__pycache__

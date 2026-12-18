@@ -1,0 +1,5 @@
+{% extends "admin/index.html" %}
+{% block content %}
+{% if user.is_superuser %}<p><a href="/operations/">Open operations dashboard →</a></p>{% endif %}
+{{block.super}}
+{% endblock %}

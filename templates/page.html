@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% load humanize %}{% block content %}
+<div class="heading"><div><h1>{% if page == "dashboard" %}Dashboard overview{% else %}{{title}}{% endif %}</h1>{% if page == 'dashboard' %}<p>{{today|date:"l, j F Y"}} · {{v.name}}</p>{% endif %}</div>
+<div class="actions">
+{% if page == 'dashboard' %}<a href="/tenders/export/" class="btn"><i data-lucide="download"></i>Export CSV</a><a href="/tenders/" class="primary"><i data-lucide="search"></i>Explore tenders</a>
+{% elif b or t %}<button class="btn print">Print / PDF</button>
+{% elif page in can %}{% if page == 'products' %}<a class="btn" href="/products/import/">Import CSV or XLSX</a>{% endif %}<a class="primary" href="/{{page}}/new/"><i data-lucide="plus"></i>Add {% if page == 'vault' %}document{% else %}{{page|slice:":-1"}}{% endif %}</a>{% endif %}</div></div>
+{% if page == 'dashboard' %}
+{% include "portals.html" %}<div class="cards">{% for label,value,icon,url in cards %}<a href="/{{url}}"><span class="tile"><i data-lucide="{{icon}}"></i></span><div>{{label}}<strong>{{value}}</strong></div><i data-lucide="arrow-up-right"></i></a>{% endfor %}</div>
+<div class="split">{% include "chart.html" %}
+<article class="deadlines"><div class="row"><h2>Upcoming deadlines</h2><a href="/tenders/?state=Closing+soon&sort=deadline">View all</a></div>
+{% for item in soon %}<a class="deadline" href="/tenders/{{item.pk}}/"><div class="date">{{item.deadline|date:"M"}}<strong>{{item.deadline|date:"d"}}</strong></div><div>{{item.title}}<sub>{{item.city}}{% if item.closing_time %} · {{item.closing_time|time:"H:i"}}{% endif %} · <span class="{% if item.days < 3 %}urgent{% endif %}">{% if item.days %}{{item.days}} day{{item.days|pluralize}} left{% else %}Today{% endif %}</span></sub></div><i data-lucide="chevron-right"></i></a>{% empty %}<p>No deadlines in the next seven days.</p>{% endfor %}</article></div>
+{% include "list.html" %}
+{% elif t %}
+<article><div class="row"><span class="pill {{t.status|slugify}}">{{t.status}}</span>{% if t.origin %}{{t.origin.name}} · Index ID {% endif %}{{t.reference}} · Revision {{t.revision}}</div><h1>{{t.title}}</h1><p>{{t.department}} · {{t.city}} · {{t.category}}</p>
+<p>{% if t.procurement_type %}{{t.procurement_type}} · {% endif %}{% if t.origin %}Public listing · Check the original notice before bidding.{% endif %}</p><h3>Deadline · {{t.deadline}}{% if t.closing_time %} · {{t.closing_time|time:"H:i"}} PKT{% elif t.origin %} · Verify time on portal{% endif %}</h3>Published {{t.published}} · Estimated value {% if t.value %}PKR {{t.value|intcomma}}{% else %}unknown{% endif %} · Security {% if t.origin and not t.security %}not listed{% else %}PKR {{t.security|intcomma}}{% endif %}
+<p>{{t.requirements|default:"Requirements not provided"|linebreaksbr}}</p>
+<div class="actions"><form method="post">{% csrf_token %}<button name="detail" value="1" class="btn">{% if t.id in ids %}Remove bookmark{% else %}Save tender{% endif %}</button></form>
+{% if t.source %}<a class="btn" href="{{t.source}}" rel="noreferrer">{% if t.origin.portal == "SD" %}SPPRA archive (HTTP){% else %}Original notice{% endif %}</a>{% endif %}
+{% if t.vendor_id and 'tenders' in can %}<a class="btn" href="edit/">Edit notice</a>{% endif %}
+{% if 'bids' in can and not t.cancelled and not t.expired %}<a class="primary" href="/bids/new/?tender={{t.pk}}">Prepare bid</a>{% endif %}</div></article>
+<article><form method="post" action="report/">{% csrf_token %}<button class="btn">Generate analysis report</button></form>{% for r in reports %}<p><a href="/reports/{{r.pk}}/">Revision {{r.payload.revision}} · {{r.created}}</a></p>{% endfor %}</article>
+<article><h2>{{review.outcome}}</h2>{% for reason in review.reasons %}<p>{{reason}}</p>{% endfor %}{% for e in evidence %}<h3>Extracted evidence · {{e.provider}}</h3>{% for f in e.findings %}<p>{{f.kind}} · {{f.locator}} · {{f.quote}}</p>{% endfor %}<details><summary>Review source text</summary>{% for key,val in e.pages.items %}<p>{{key}} · {{val}}</p>{% endfor %}</details>{% endfor %}</article>
+<article><h2>Product matches</h2><p>40 points for category and up to 60 for title overlap. Eligibility requires manual verification.</p>
+{% for score,p in matches %}<p>{{p.name}} · {{score}}/100 · {{p.stock}} available</p>{% empty %}No products to compare.{% endfor %}</article>
+{% for item in history %}<article>Revision {{item.payload.revision}} · {{item.payload.deadline}}<p>{{item.payload.requirements}}</p></article>{% endfor %}
+{% elif page == 'tenders' or page == 'saved' %}
+{% include "portals.html" %}<form class="actions filters">{% if portals %}<select name="portal" aria-label="Portal"><option value="">All portals</option>{% for p in portals %}<option value="{{p.portal}}" {% if portal == p.portal %}selected{% endif %}>{{p.name}}{% if p.portal == "SD" %} (archive){% endif %}</option>{% endfor %}</select>{% endif %}<input name="q" placeholder="Title, reference or buyer" value="{{q}}">
+<select name="city"><option value="">All cities</option>{% for i in cities %}<option {% if i == city %}selected{% endif %}>{{i}}</option>{% endfor %}</select>
+<select name="category"><option value="">All categories</option>{% for i in categories %}<option {% if i == category %}selected{% endif %}>{{i}}</option>{% endfor %}</select>
+<select name="state"><option value="">All statuses</option>{% for i in states %}<option {% if state == i %}selected{% endif %}>{{i}}</option>{% endfor %}</select><select name="sort"><option value="">Newest</option><option value="deadline" {% if request.GET.sort %}selected{% endif %}>Deadline</option></select><details {% if extra.errors %}open{% endif %}><summary>More filters</summary><div class="grid fields">{{extra.as_p}}</div></details><button class="primary">Apply</button><a href="/{{page}}/">Clear</a></form>
+{% include "list.html" %}
+{% elif b %}
+<article><h2>{{b.tender}} · #{{b.pk}}</h2><p>{{v}} · {{b.tender.reference}} · {{b.tender.deadline}} · {% if b.valid %}{{b.stage}}{% else %}Review required{% endif %}</p>
+{{b.cover_letter|linebreaksbr}}<h3>Technical proposal</h3>{{b.proposal|linebreaksbr}}<h3>Compliance</h3>{{b.compliance|linebreaksbr}}
+<p>{{b.declarations|linebreaksbr}}</p><h3>Financial offer</h3>{% for i in b.items %}<p>{{i.description}} · {{i.quantity}} {{i.unit}} × PKR {{i.price|intcomma}} = PKR {{i.revenue|intcomma}}</p>{% endfor %}<strong>Total PKR {{b.revenue|intcomma}}</strong>
+<div class="internal"><h3>Internal pricing</h3><p>Cost {{b.total|intcomma}} · Profit {{b.profit|intcomma}} · Margin {{b.margin|default_if_none:"Undefined"}}% · Break-even {{b.breakeven}} per primary unit</p>
+{% for x in alternatives %}<p><a href="/bids/{{x.id}}/">Scenario #{{x.id}}</a> · Profit {{x.profit}} · Margin {{x.margin|default_if_none:"Undefined"}}%</p>{% endfor %}<p>Separate security cash requirement · PKR {{b.tender.security}}</p>
+<div class="actions">{% if not b.receipt %}<a class="btn" href="edit/">Edit draft</a>{% endif %}<a class="btn" href="/tenders/{{b.tender_id}}/">Review tender</a>
+{% if b.valid %}<a class="primary" href="export/">Download DOCX & XLSX</a>{% endif %}</div>
+{% if b.receipt %}<p>Vendor-reported receipt · {{b.receipt}}</p>{% elif m.role == 'Vendor Admin' and not b.tender.expired and not b.tender.cancelled %}
+<form method="post">{% csrf_token %}<input type="hidden" name="digest" value="{{digest}}"><input type="hidden" name="version" value="{{b.tender.revision}}">
+{% if b.valid %}<h3>Manual submission</h3><p>Check the official notice and attachments. Sign in to the authorized portal yourself, review every field, submit there and retain confirmation. BidAtlas does not submit bids.</p><input name="receipt" required placeholder="Official receipt reference"><button class="btn">Record receipt</button>
+{% elif b.sale %}<p><label><input type="checkbox" required> I have verified the company, evidence, declarations, prices, specifications and quantities.</label></p><button name="approve" value="yes" class="primary">Approve for export</button>{% else %}<p>Enter a positive offer before approval.</p>{% endif %}</form>{% endif %}</div></article>
+{% elif page == 'analytics' %}
+{% include "chart.html" %}<article><h2>Procurement by category</h2>{% for row in stats %}<p>{{row.category}} · {{row.count}} notices · PKR {{row.total|intcomma}} estimated</p>{% empty %}No records yet.{% endfor %}</article>
+{% elif page == 'security' %}
+<article>{% if m.factor %}Two-factor authentication enabled{% else %}Enter this setup key into an authenticator app and confirm a code.<p>{{seed}}</p><form method="post">{% csrf_token %}<input name="code" required placeholder="Six digits"><button class="primary">Enable</button></form>{% endif %}</article>
+{% elif page == 'billing' %}
+{% include "billing.html" %}
+{% else %}
+{% if page == "products" or page == "vault" %}<form class="actions filters"><input name="q" placeholder="Search records" value="{{q}}"><button class="btn">Search</button></form>{% endif %}<article class="records">
+{% if page == 'products' %}{% for p in products %}<a href="{{p.pk}}/edit/">{{p.name}} · {{p.sku}}<sub>{{p.category}} · {{p.stock}} in stock{% if p.stock <= p.threshold %} · Low stock{% endif %} · PKR {{p.price}}</sub></a>{% empty %}Add your first product or import a catalogue.{% endfor %}
+{% elif page == 'contracts' %}{% for c in contracts %}<a href="{{c.pk}}/edit/">{{c.title}} · {{c.order}}<sub>Delivery {{c.deadline}} · Outstanding PKR {{c.due}} · Profit PKR {{c.profit}}</sub></a><a href="{{c.pk}}/invoice/">View invoice</a>{% empty %}No contracts yet.{% endfor %}
+{% elif page == 'vault' %}{% for d in docs %}<a href="{{d.pk}}/">{{d.name}} · Download PDF<sub>{{d.category}} · Expires {{d.expiry|default:"—"}} · {{d.created}}</sub></a>{% empty %}No stored documents. Use test PDFs only in development.{% endfor %}
+{% elif page == 'alerts' %}{% if m.alerts %}{% for t in soon %}<a href="/tenders/{{t.pk}}/">{{t.title}} · due {{t.deadline}}</a>{% endfor %}{% for d in expiring %}<p>{{d.name}} · expiry {{d.expiry}}</p>{% endfor %}{% endif %}<h3>Workspace activity</h3>{% for e in events %}<p>{{e.action}} · {{e.created}}</p>{% empty %}No activity yet.{% endfor %}
+{% elif page == 'bids' %}{% for x in bids %}<a href="{{x.pk}}/">{{x.tender}}<sub>{% if x.valid %}{{x.stage}}{% else %}Review required{% endif %} · PKR {{x.revenue|intcomma}} · {{x.tender.deadline}}</sub></a>{% empty %}Prepare a bid from an open tender.{% endfor %}{% endif %}</article>{% endif %}
+{% if awards %}<article class="records"><h2>Published awards</h2>{% for a in awards %}<a href="{{a.source}}">{{a.title}} · PKR {{a.value}}<sub>{{a.department}} · {{a.published}}</sub></a>{% endfor %}</article>{% endif %}{% endblock %}

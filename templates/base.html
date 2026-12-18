@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{title}} · BidAtlas</title><link rel="stylesheet" href="/static/style.css"><script defer src="/static/icons.js"></script><script defer src="/static/app.js"></script></head><body>
+{% if m %}
+<aside><a class="brand" href="/"><em></em>BidAtlas</a>
+<nav>{% for key,icon,label in nav %}
+{% if key == 'dashboard' %}<small>Workspace</small>{% elif key == 'products' %}<small>Management</small>{% elif key == 'alerts' %}<small>Account</small>{% endif %}
+<a href="/{% if key != 'dashboard' %}{{key}}/{% endif %}" class="{% if page == key %}selected{% endif %}"><i data-lucide="{{icon}}"></i>{{label}}{% if key == "saved" %}<b>{{ids|length}}</b>{% endif %}</a>{% endfor %}</nav>
+<a class="org" href="/billing/"><span class="tile"><i data-lucide="building-2"></i></span><div><strong>{{v.name|truncatechars:18}}</strong><sub>{{plan}} plan</sub></div><i data-lucide="chevrons-up-down"></i></a></aside>
+<main><header><button id="menu" aria-label="Menu"><i data-lucide="menu"></i></button><div class="crumb"><i data-lucide="panels-top-left"></i> Workspace <i data-lucide="chevron-right"></i><strong>{{titles|default:title}}</strong></div>
+<form class="search" action="/tenders/"><i data-lucide="search"></i><input type="search" placeholder="Search tenders..." aria-label="Search tenders" name="q" value="{{q}}"><kbd>⌘ K</kbd></form>
+<a class="bell" aria-label="Notifications" href="/alerts/"><i data-lucide="bell"></i>{% if alerts %}<b></b>{% endif %}</a>
+<a href="/settings/" class="avatar">{{user.first_name|first|default:user.username|first|upper}}{{user.last_name|first}}</a></header>
+<section>{% if demo %}<div class="demo">Demo workspace · {% if portals %}Public tender listings{% else %}Sample data{% endif %} <a href="/register/">Create account</a></div>{% endif %}
+{% else %}<main class="auth"><section><a class="brand" href="/"><em></em>BidAtlas</a>{% endif %}
+{% for msg in messages %}<p class="notice">{{msg}}</p>{% endfor %}
+{% block content %}{% endblock %}</section></main></body></html>

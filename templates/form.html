@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<div class="heading"><h1>{{title}}</h1></div>
+{% if page == 'settings' %}<article><h2>{{user.email|default:user.get_full_name}}</h2><p>{{v.name}} · {{m.role}}</p>
+<div class="actions">{% if 'company' in can %}<a class="btn" href="/company/">Company profile</a>{% endif %}<a class="btn" href="/profile/">Personal profile</a><a class="btn" href="/security/">Two-factor authentication</a><a class="btn" href="/accounts/password_change/">Change password</a><a class="btn" href="/billing/">Subscription</a><form method="post" action="/accounts/logout/">{% csrf_token %}<button class="btn">Log out</button></form></div></article>{% endif %}
+<article>{{hint}}<form method="post" class="fields grid" enctype="multipart/form-data">{% csrf_token %}{{form.as_p}}<button class="primary">Save changes</button></form></article>
+{% for record in versions %}<article>{{record.created}} · {{record.payload.stock}} units · Cost {{record.payload.cost}} · Sale {{record.payload.price}}</article>{% endfor %}
+{% endblock %}

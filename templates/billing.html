@@ -1,0 +1,61 @@
+{% load humanize %}
+<div class="billing">
+<article class="row plan-bar"><div><h2>{{plan}} plan · {{limit}} reports per month</h2>
+{% if sub %}<sub>{{sub.status}} · {{sub.starts}} – {{sub.ends}}</sub>{% endif %}</div>
+<i data-lucide="wallet"></i></article>
+{% if billing_access %}
+{% if invoice %}
+<div class="pay-layout">
+<article class="pay-summary"><a href="/billing/">← All invoices</a>
+<h3>{{invoice.subscription.tier}} · {{invoice.number}}</h3>
+<strong class="pay-amount">PKR {{invoice.amount|intcomma}}</strong><p>Due {{invoice.due}}</p>
+<h2>Choose a payment method</h2>
+{% for wallet in wallets %}
+<a href="?invoice={{invoice.pk}}&amp;channel={{wallet.channel}}" class="wallet-link {% if wallet.channel == selected_channel %}chosen{% endif %}">
+<i data-lucide="qr-code"></i><span>{{wallet.channel}}<sub>QR transfer · Manual review</sub></span><i data-lucide="chevron-right"></i></a>
+{% endfor %}
+{% for g in online %}<a class="wallet-link {% if selected_channel == g.key %}chosen{% endif %}" href="?invoice={{invoice.pk}}&amp;channel={{g.key}}"><i data-lucide="smartphone"></i><span>{{g.channel}}<sub>Mobile checkout · Automatic verification</sub></span><i data-lucide="chevron-right"></i></a>{% endfor %}
+<p>Never share a PIN or OTP. Approve transfers only in your wallet.</p>
+</article>
+<article class="checkout">
+{% if not selected_channel %}<h2>Pay invoice {{invoice.number}}</h2><p>Select a wallet to see the payment instructions.</p>{% endif %}
+{% for wallet in wallets %}{% if wallet.channel == selected_channel %}
+<h2>{{wallet.channel}} QR transfer</h2>
+<div class="pay-recipient">
+<img width="190" src="{{wallet.png}}" alt="{{wallet.channel}} receiving QR">
+<div><sub>Recipient</sub><h3>{{wallet.account_title}}</h3><strong>{{wallet.number}}</strong>
+<p>Scan with {{wallet.channel}} or transfer to the number above. Check the recipient and send exactly <b>PKR {{invoice.amount|intcomma}}</b>.</p>
+<a href="{{wallet.png}}" download="{{wallet.channel}}-QR.png">Save QR image</a></div>
+</div>
+<h2>Submit your receipt</h2>
+<p>We’ll check the transfer against the receiving wallet. Your invoice stays unpaid until the check is complete.</p>
+<form method="post" action="/billing/">{% csrf_token %}<input type="hidden" name="channel" value="{{wallet.channel}}"><input type="hidden" name="invoice" value="{{invoice.pk}}"><input type="hidden" name="quote" value="{{wallet.token}}">
+{{receipt.as_p}}<button class="primary">Submit for verification</button></form>
+{% endif %}{% endfor %}
+{% for g in online %}{% if g.key == selected_channel %}
+<h2>Pay with {{g.channel}}</h2><p>Enter your own wallet number. Approve the payment request in your app. We’ll verify the transaction with {{g.channel}}.</p>
+<form method="post" action="/billing/gateway/start/">{% csrf_token %}
+<input type="hidden" name="invoice" value="{{invoice.pk}}"><input type="hidden" name="channel" value="{{g.channel}}"><input type="hidden" name="quote" value="{{g.token}}">
+<label>Mobile number<input required name="mobile" type="tel" pattern="03[0-9]{9}" maxlength="11" placeholder="03XXXXXXXXX"></label>
+<p>By continuing, you agree to send your wallet number{% if g.channel == 'Easypaisa' %} and account email{% endif %} to {{g.channel}} for this payment.</p>
+<button class="primary">Request PKR {{invoice.amount|intcomma}} payment</button></form>
+{% endif %}{% endfor %}
+</article></div>
+{% else %}
+<article><h2>Subscription invoices</h2>
+{% if not wallets and not online %}<p>JazzCash and Easypaisa checkout will appear once the administrator enables a receiving account.</p>{% endif %}
+{% for c in charges %}<div class="row bill-row"><div><strong>{{c.number}} · {{c.subscription.tier}}</strong><sub>Due {{c.due}}</sub></div><b>PKR {{c.amount|intcomma}}</b>
+{% if c.paid_at %}<span class="pill open">Paid · {{c.paid_at}}</span>
+{% elif c.payable and wallets or c.payable and online %}<a class="primary" href="?invoice={{c.pk}}">Pay invoice</a>
+{% else %}<span>Outstanding</span>{% endif %}</div>
+{% empty %}<p>No invoices yet. Your administrator can issue an invoice for a paid plan.</p>{% endfor %}</article>
+<article><h2>Payment history</h2>
+{% for p in payments %}<div class="row bill-row"><div><strong>{{p.channel}} · {{p.charge.number}} · PKR {{p.amount|intcomma}}</strong><sub>{{p.created|date:"d M Y H:i"}} PKT · {{p.transaction_id|default:p.order_id}}</sub>
+{% if p.status == 'Pending' %}<p>Awaiting wallet verification. Please don’t pay again.</p>{% elif p.status == 'Processing' %}<p>Waiting for provider confirmation. Please don’t pay again.</p>{% endif %}
+{% if p.note %}<p>{{p.note}}</p>{% endif %}</div>
+<span class="pill {% if p.status == 'Approved' %}open{% elif p.status == 'Pending' or p.status == 'Processing' %}closing-soon{% else %}closed{% endif %}">{{p.status}}</span></div>
+{% empty %}<p>Submitted wallet payments will appear here.</p>{% endfor %}</article>
+{% endif %}
+{% elif demo %}<article><h2>JazzCash and Easypaisa</h2><p>Payments are disabled in the demo. Sign in as a vendor administrator to view your invoices and available payment options.</p></article>
+{% else %}<article>Only your vendor administrator can view invoices and submit payments.</article>{% endif %}
+</div>

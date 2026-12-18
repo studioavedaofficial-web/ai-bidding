@@ -1,0 +1,14 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Platform operations</h1><p><a href="/admin/">Administration</a> · <a href="/admin/desk/receivingwallet/">Receiving wallets</a> · <a href="/admin/desk/payment/?status__exact=Pending">Review payments</a></p>
+<table>{% for name,n in metrics.items %}<tr><th>{{name}}</th><td>{{n}}</td></tr>{% endfor %}</table>
+<h2>Feed health · Pakistan time</h2>
+<table><tr><th>Source</th><th>Status</th><th>Last attempt</th><th>Last successful check</th><th>Next due</th><th>Error</th></tr>
+{% for s in sources %}<tr><td>{{s.name}}</td><td>{% if not s.enabled %}Paused{% elif s.error %}Attention{% elif s.stale %}Delayed{% else %}Current{% endif %}</td><td>{{s.checked|date:"d M H:i:s"}}</td><td>{{s.success|date:"d M H:i:s"}}</td><td>{% if s.enabled %}{{s.next_due|date:"d M H:i:s"|default:"Now"}}{% endif %}</td><td>{{s.error}}</td></tr>{% endfor %}
+</table>
+<h2>Recent public listing checks</h2>
+<table><tr><th>Source</th><th>Started</th><th>Finished</th><th>Pages</th><th>Rows read</th><th>New</th><th>Changed</th><th>Skipped</th><th>Error</th></tr>
+{% for run in checks %}<tr><td>{{run.source.name}}</td><td>{{run.started|date:"d M H:i:s"}}</td><td>{{run.finished|date:"H:i:s"|default:"Pending"}}</td><td>{{run.pages}}</td><td>{{run.seen}}</td><td>{{run.added}}</td><td>{{run.changed}}</td><td>{{run.skipped}}</td><td>{{run.error}}</td></tr>{% endfor %}</table>
+<h2>Extraction activity</h2>
+{% for x in usage %}<p>{{x.provider}} · {{x.records}} records · {{x.tokens}} tokens</p>{% empty %}No extraction activity{% endfor %}
+{% endblock %}
